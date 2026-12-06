@@ -306,10 +306,10 @@ struct Serializer<T, DRY_RUN> {
             result << "\\t";
          } else if (*it == '"') {
             result << "\\\"";
+         } else if (static_cast<unsigned char>(*it) < 0x20) {
+            result << "\\u" << std::setw(4)
+                   << static_cast<unsigned int>(static_cast<unsigned char>(*it));
          } else {
-            // if (*it >= 0 && *it <= 0x1f) {
-            // result << "\\u" << std::setw(4) << static_cast<int>(*it); @todo
-            // } else if ((*it & 0x80) == 0x0) {
             // ascii
             result << *it;
             // } else if ((*it & 0xE0) == 0xC0) {

@@ -104,7 +104,7 @@ struct Serializer<T, DRY_RUN> {
          json = Find<OPENING>(json);
       }
 
-      T result{};
+      T values{};
 
       while (true) {
          if (auto result = Serializer<T, true>::template Find<Serializer<T, true>::CLOSING>(json);
@@ -113,7 +113,7 @@ struct Serializer<T, DRY_RUN> {
             break;
          }
 
-         if (result.size()) {
+         if (values.size()) {
             if constexpr (DRY_RUN) {
                if (auto result = Find<NEXT>(json); result) {
                   json = *result;
@@ -158,13 +158,13 @@ struct Serializer<T, DRY_RUN> {
          if constexpr (DRY_RUN) {
             if (auto opt_result = Serializer<ElemType, DRY_RUN>::Parse(json); opt_result) {
                json = std::move(opt_result->second);
-               result.emplace(std::move(key), std::move(opt_result->first));
+               values.emplace(std::move(key), std::move(opt_result->first));
             } else {
                error = true;
             }
          } else {
             auto result2 = Serializer<ElemType, DRY_RUN>::Parse(json);
-            result.emplace(std::move(key), std::move(result2.first));
+            values.emplace(std::move(key), std::move(result2.first));
             json = std::move(result2.second);
          }
 
@@ -175,7 +175,7 @@ struct Serializer<T, DRY_RUN> {
          }
       }
 
-      return Return{result, std::string_view{json.begin(), json.end()}};
+      return Return{values, std::string_view{json.begin(), json.end()}};
    }
 
    template <std::size_t INDENT_SIZE, bool INDENT_SPACE>
