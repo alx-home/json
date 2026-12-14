@@ -107,8 +107,10 @@ struct Serializer<T, DRY_RUN> {
       T values{};
 
       while (true) {
-         if (auto result = Serializer<T, true>::template Find<Serializer<T, true>::CLOSING>(json);
-             result) {
+         if (
+           auto result = Serializer<T, true>::template Find<Serializer<T, true>::CLOSING>(json);
+           result
+         ) {
             json = *result;
             break;
          }

@@ -69,12 +69,14 @@ struct Extend
      decltype(std::tuple_cat(std::declval<PARENT_PROTO>(), std::declval<Proto<T...>>()));
 
    constexpr Extend(PARENT_PROTO && parent_proto, T && ... elems)
-      : tuple(std::tuple_cat(
-          std::forward<PARENT_PROTO>(parent_proto),
-          js::Proto{
-            std::forward<T>(elems)...,
-          }
-        )) {}
+      : tuple(
+          std::tuple_cat(
+            std::forward<PARENT_PROTO>(parent_proto),
+            js::Proto{
+              std::forward<T>(elems)...,
+            }
+          )
+        ) {}
 };
 
 template <class PARENT_PROTO, class... T>
@@ -123,8 +125,7 @@ struct Enum : std::variant<js::Cst<VALUES>...> {
                  found  = true;
               }
            }.template operator()<VALUES>(),
-           ...
-         );
+           ...);
 
          if (!found) {
             throw std::bad_variant_access();
@@ -140,8 +141,7 @@ struct Enum : std::variant<js::Cst<VALUES>...> {
               result = *std::get<js::Cst<VALUE>>(*this);
            }
         }.template operator()<VALUES>(),
-        ...
-      );
+        ...);
       return result;
    }
 
