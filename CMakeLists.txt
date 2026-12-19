@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.20)
 
 project(alx-home_json LANGUAGES CXX)
 
+include(cmake/dependencies.cmake)
+
 win32_library(TARGET_NAME alx-home_json
     FILES 
         src/json.cpp
