@@ -187,7 +187,6 @@ struct Serializer<T, DRY_RUN> {
       }
    }
 
-   using StringReturn = std::pair<std::string_view, std::string>;
    static constexpr std::conditional_t<DRY_RUN, std::optional<StringReturn>, StringReturn>
    ParseUnicode(std::string_view json) noexcept(DRY_RUN) {
       if (json.size() < 4) {
