@@ -87,6 +87,40 @@ Pparse(std::string_view json) noexcept(false) {
    return Serializer<TYPE>::Parse(json);
 }
 
+template <class TYPE>
+void
+JsonImpl() {
+   (void)::js::Parse<TYPE>("");
+   (void)::js::Pparse<TYPE>("");
+
+   if constexpr (requires(TYPE const& value, bool indent) {
+                    ::js::Stringify2<TYPE, 1, true>(value, indent);
+                    ::js::Stringify2<TYPE, 2, true>(value, indent);
+                    ::js::Stringify2<TYPE, 3, true>(value, indent);
+                    ::js::Stringify2<TYPE, 4, true>(value, indent);
+
+                    ::js::Stringify2<TYPE, 1, false>(value, indent);
+                    ::js::Stringify2<TYPE, 2, false>(value, indent);
+                    ::js::Stringify2<TYPE, 3, false>(value, indent);
+                    ::js::Stringify2<TYPE, 4, false>(value, indent);
+                 }) {
+      auto const stringify = []<std::size_t INDENT_SIZE, bool INDENT_SPACE>() {
+         TYPE const* value = nullptr;
+         (void)::js::Stringify2<TYPE, INDENT_SIZE, INDENT_SPACE>(*value, false);
+      };
+
+      stringify.template operator()<1, true>();
+      stringify.template operator()<2, true>();
+      stringify.template operator()<3, true>();
+      stringify.template operator()<4, true>();
+
+      stringify.template operator()<1, false>();
+      stringify.template operator()<2, false>();
+      stringify.template operator()<3, false>();
+      stringify.template operator()<4, false>();
+   }
+}
+
 template <class TYPE, std::size_t INDENT_SIZE, bool INDENT_SPACE>
 std::string
 Stringify2(TYPE const& elem, bool indent) noexcept(false) {

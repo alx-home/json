@@ -171,19 +171,8 @@ std::string constexpr Stringify(auto const& elem, bool indent = false) noexcept(
    return Stringify2<std::remove_cvref_t<decltype(elem)>, INDENT_SIZE, INDENT_SPACE>(elem, indent);
 }
 
+/** Explicitly instantiate Parse, Pparse, and Stringify2 support for a type. */
 template <class TYPE>
-static constexpr void
-JsonImpl() {
-   Parse<TYPE>("");
-   Pparse<TYPE>("");
-   Stringify2<TYPE, 1, true>(std::declval<TYPE>(), false);
-   Stringify2<TYPE, 2, true>(std::declval<TYPE>(), false);
-   Stringify2<TYPE, 3, true>(std::declval<TYPE>(), false);
-   Stringify2<TYPE, 4, true>(std::declval<TYPE>(), false);
-   Stringify2<TYPE, 1, false>(std::declval<TYPE>(), false);
-   Stringify2<TYPE, 2, false>(std::declval<TYPE>(), false);
-   Stringify2<TYPE, 3, false>(std::declval<TYPE>(), false);
-   Stringify2<TYPE, 4, false>(std::declval<TYPE>(), false);
-}
+void JsonImpl();
 
 }  // namespace js
