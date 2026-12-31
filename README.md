@@ -119,37 +119,54 @@ auto [second, rest2] = js::Pparse<int>(rest);
 
 ## Explicit instantiation
 
-Use `js::JsonImpl<T>()` to force code generation for `Parse`, `Pparse`, and
-`Stringify2` for a specific type in one translation unit. Include
-`json/json.inl` in the `.cpp` that performs the instantiation.
+### CMake one-line helper
+
+After adding this library with `FetchContent`/`add_subdirectory`, make any target generate
+the implementations with one line:
+
+```cmake
+alx_home_json_instantiate(my_target)
+```
+
+The CMake function is owned by this repository (`cmake/JsonInstantiations.cmake`). It scans
+the target's C/C++ sources for `extern template void js::JsonImpl<...>();` declarations,
+builds the C++23 adapter executable when necessary, adds the generated translation units to
+the target, and registers source dependencies for incremental rebuilds. Do not add manual
+`template void js::JsonImpl<T>();` definitions for types handled by this helper. Targets
+that prefer manual definitions simply omit the helper call.
+
+Generated instantiations are spread across independent translation units so they compile in
+parallel. By default the helper emits up to eight shards based on logical CPU count (or per
+`CMAKE_BUILD_PARALLEL_LEVEL` when set) as `${target}_json_instantiations_part<N>.cpp`; set the
+cache or environment variable `ALX_HOME_JSON_INSTANTIATION_SHARDS` to a positive count to
+override it. Each type is emitted in exactly one shard, and an unchanged shard keeps its
+timestamp so incremental builds never recompile it.
+
+The adapter accepts nested template arguments and ignores declarations inside comments,
+strings, and raw strings. Diagnostics report `file:line: message` for malformed declarations.
+
+Typical translation units include only `json/json.h`. To declare that a type is
+instantiated elsewhere, add the standard explicit-instantiation declaration:
+
+```cpp
+extern template void js::JsonImpl<example::Message>();
+```
+
+The implementation can be produced automatically by a build adapter that finds
+these declarations, or written manually in one `.cpp` file that includes
+`json/json.inl`:
 
 ```cpp
 #include <json/json.inl>
+#include "Message.h"
 
-template void js::JsonImpl<ws::msg::HelloWorld>();
+template void js::JsonImpl<example::Message>();
 ```
 
-Other compilers can use equivalent pragmas around the include and instantiation:
-
-```cpp
-#include <json/json.inl>
-
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-function"
-#elif defined(_MSC_VER)
-#pragma warning(push)
-#pragma warning(disable : 4505) // unreferenced local function removed
-#endif
-
-template void js::JsonImpl<ws::msg::HelloWorld>();
-
-#if defined(__GNUC__) && !defined(__clang__)
-#pragma GCC diagnostic pop
-#elif defined(_MSC_VER)
-#pragma warning(pop)
-#endif
-```
+Use one implementation per type: either the generated translation unit or a
+manual definition, not both. `js::JsonImpl<T>()` has external linkage; its
+definition instantiates `js::Parse<T>`, `js::Pparse<T>`, and the supported
+`js::Stringify2` variants.
 
 ## Errors
 
